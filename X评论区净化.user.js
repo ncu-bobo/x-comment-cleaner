@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         X 评论区净化
 // @namespace    http://tampermonkey.net/
-// @version      1.1
-// @description  双重过滤：用户名含图片Img / 评论内容含图片Img，直接屏蔽该条评论
+// @version      1.2
+// @description  双重过滤：用户名含图片Img / 短评论内容含图片Img，直接屏蔽该条评论
 // @author       AI Assistant
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -34,15 +34,16 @@
                 hideReason = '用户名含图片';
             }
 
-            // 条件2：评论正文区域包含任意img标签（表情/图片都拦）
+            // 条件2：短评论正文区域包含任意img标签（表情/图片都拦）
             if (!shouldHide) {
                 const article = nameContainer.closest('article');
                 if (article) {
-                    // 评论文本区内有img就屏蔽
-                    const commentImg = article.querySelector('[data-testid="tweetText"] img');
-                    if (commentImg) {
+                    const tweetText = article.querySelector('[data-testid="tweetText"]');
+                    const commentImg = tweetText?.querySelector('img');
+                    const textLength = tweetText?.innerText.replace(/\s+/g, '').length ?? 0;
+                    if (commentImg && textLength <= 30) {
                         shouldHide = true;
-                        hideReason = '评论内容含图片表情';
+                        hideReason = `短评论内容含图片表情(${textLength}字)`;
                     }
                 }
             }
